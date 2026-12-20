@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snowflake Generator — Deterministic Shareable Snow Crystals</title>
+    <meta
+      name="description"
+      content="Generate unique, mathematically symmetric snowflakes and copy a permanent URL to return to or share the exact same crystal."
+    />
+    <meta property="og:title" content="Snowflake Generator" />
+    <meta
+      property="og:description"
+      content="Generate unique six-fold snow crystals and share any snowflake via a permanent URL."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0d1522" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1522'/%3E%3Cg stroke='%23e8f4fc' stroke-width='1.8' stroke-linecap='round' transform='translate(16 16)'%3E%3Cpath d='M0-10V10M-8.66-5L8.66 5M-8.66 5L8.66-5'/%3E%3Cpath d='M-2.5-7L0-4.5L2.5-7M-2.5 7L0 4.5L2.5 7'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <svg
+            class="brand-mark"
+            viewBox="0 0 28 28"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <g transform="translate(14 14)">
+              <path d="M0-11V11M-9.53-5.5L9.53 5.5M-9.53 5.5L9.53-5.5" />
+              <path d="M-2.6-8L0-5.4L2.6-8M-2.6 8L0 5.4L2.6 8" />
+              <circle cx="0" cy="0" r="1.5" fill="currentColor" stroke="none" />
+            </g>
+          </svg>
+          <div>
+            <h1 class="brand-title">Snowflake Generator</h1>
+            <span class="brand-sub">Deterministic snow crystals with shareable URLs</span>
+          </div>
+        </div>
+
+        <form id="seed-form" class="seed-form" autocomplete="off">
+          <label class="seed-label" for="seed-input">Seed</label>
+          <input
+            id="seed-input"
+            class="seed-input"
+            type="text"
+            spellcheck="false"
+            aria-label="Snowflake seed"
+            maxlength="20"
+            placeholder="XXXX-XXXX"
+          />
+          <button id="btn-seed-go" class="seed-go" type="submit">Load</button>
+        </form>
+      </header>
+
+      <main class="stage-wrap">
+        <div id="crystal-stage" class="crystal-stage">
+          <canvas
+            id="crystal-canvas"
+            class="crystal-canvas"
+            role="img"
+            aria-label="Generated snowflake"
+          ></canvas>
+        </div>
+
+        <div class="specimen-meta" aria-label="Crystal metadata">
+          <span class="meta-item">
+            <span class="meta-key">Type</span>
+            <span id="meta-archetype" class="meta-val">—</span>
+          </span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span class="meta-item">
+            <span class="meta-key">Formation</span>
+            <span id="meta-temp" class="meta-val meta-val--mono">—</span>
+          </span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span class="meta-item">
+            <span class="meta-key">Branches</span>
+            <span id="meta-branches" class="meta-val meta-val--mono">—</span>
+          </span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span class="meta-item">
+            <span class="meta-key">Symmetry</span>
+            <span id="meta-symmetry" class="meta-val meta-val--mono">D6</span>
+          </span>
+        </div>
+      </main>
+
+      <footer class="dock-area">
+        <section id="settings-panel" class="settings-panel" aria-label="Crystal settings" hidden>
+          <div class="control-group">
+            <label class="control-label" for="select-type">Morphology</label>
+            <select id="select-type" class="control-select">
+              <option value="auto">Auto (Random)</option>
+              <option value="dendrite">Stellar Dendrite</option>
+              <option value="fern">Fernlike Stellar</option>
+              <option value="sectored">Sectored Plate</option>
+              <option value="prism">Hexagonal Prism</option>
+              <option value="double">Double Plate Star</option>
+              <option value="broad">Broad-Branched Star</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="slider-detail">
+              <span>Detail</span>
+              <span id="detail-value" class="control-value">5</span>
+            </label>
+            <input
+              id="slider-detail"
+              class="control-slider"
+              type="range"
+              min="1"
+              max="9"
+              step="1"
+              value="5"
+            />
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Backdrop</span>
+            <div class="swatch-row" role="group" aria-label="Backdrop theme">
+              <button type="button" class="swatch-btn" data-bg="dark" aria-pressed="true">
+                <span class="swatch-chip swatch-chip--dark" aria-hidden="true"></span>
+                <span>Dark</span>
+              </button>
+              <button type="button" class="swatch-btn" data-bg="cobalt" aria-pressed="false">
+                <span class="swatch-chip swatch-chip--cobalt" aria-hidden="true"></span>
+                <span>Cobalt</span>
+              </button>
+              <button type="button" class="swatch-btn" data-bg="frost" aria-pressed="false">
+                <span class="swatch-chip swatch-chip--frost" aria-hidden="true"></span>
+                <span>Frost</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group control-group--wide">
+            <div class="url-preview">
+              <span>Link params</span>
+              <code id="share-url-preview" class="url-code">?s=—</code>
+            </div>
+            <div class="export-group">
+              <button id="btn-export-png" type="button" class="btn btn-secondary btn-compact">
+                Download PNG
+              </button>
+              <button id="btn-export-svg" type="button" class="btn btn-secondary btn-compact">
+                Download SVG
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <nav class="dock" aria-label="Snowflake actions">
+          <button
+            id="btn-prev"
+            type="button"
+            class="btn btn-ghost btn-icon"
+            title="Previous snowflake (Left Arrow)"
+            aria-label="Previous snowflake"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-next"
+            type="button"
+            class="btn btn-ghost btn-icon"
+            title="Next snowflake (Right Arrow)"
+            aria-label="Next snowflake"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+
+          <span class="dock-sep" aria-hidden="true"></span>
+
+          <button id="btn-generate" type="button" class="btn btn-primary" title="Generate random snowflake (Space)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span class="btn-label">Randomize</span>
+          </button>
+
+          <button id="btn-copy-url" type="button" class="btn btn-secondary" title="Copy permalink to this snowflake (C)">
+            <svg class="icon-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+            <span class="btn-label">Copy URL</span>
+          </button>
+
+          <span class="dock-sep" aria-hidden="true"></span>
+
+          <button
+            id="btn-customize"
+            type="button"
+            class="btn btn-ghost btn-customize"
+            aria-expanded="false"
+            aria-controls="settings-panel"
+            title="Customize morphology, detail, backdrop, or export"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+              <circle cx="9" cy="6" r="2" fill="currentColor" />
+              <circle cx="15" cy="12" r="2" fill="currentColor" />
+              <circle cx="8" cy="18" r="2" fill="currentColor" />
+            </svg>
+            <span class="btn-label">Refine</span>
+          </button>
+        </nav>
+
+        <div class="hint-line" aria-hidden="true">
+          <span><kbd>Space</kbd> new crystal</span>
+          <span><kbd>C</kbd> copy URL</span>
+          <span><kbd>←</kbd><kbd>→</kbd> history</span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="js/prng.js" defer></script>
+    <script src="js/crystal.js" defer></script>
+    <script src="js/renderer.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>
