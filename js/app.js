@@ -76,8 +76,18 @@
     if (els.nextBtn) els.nextBtn.disabled = state.historyIndex >= state.history.length - 1;
   }
 
+  const THEME_COLORS = {
+    dark: '#070c14',
+    cobalt: '#08182e',
+    frost: '#e6eff6'
+  };
+
   function applyThemeToDom() {
     document.documentElement.setAttribute('data-theme', state.bg);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', THEME_COLORS[state.bg] || THEME_COLORS.dark);
+    }
     if (els.bgButtons) {
       els.bgButtons.forEach(function (btn) {
         const active = btn.getAttribute('data-bg') === state.bg;

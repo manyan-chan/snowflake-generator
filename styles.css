@@ -75,30 +75,55 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-edge);
+  color-scheme: dark;
+  transition: background-color 0.35s ease;
+}
+
+html[data-theme='frost'] {
+  color-scheme: light;
+}
+
 body {
   margin: 0;
   padding: 0;
-  height: 100%;
-  min-height: 100svh;
-}
-
-body {
+  min-height: 100%;
+  min-height: 100dvh;
+  isolation: isolate;
   font-family: var(--font-sans);
   color: var(--text);
-  background: radial-gradient(circle at 50% 48%, var(--bg-center) 0%, var(--bg-mid) 56%, var(--bg-edge) 100%);
-  background-attachment: fixed;
-  overflow-x: hidden;
+  background-color: var(--bg-edge);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background 0.35s ease, color 0.25s ease;
+  transition: background-color 0.35s ease, color 0.25s ease;
+}
+
+/* Full-bleed radial backdrop avoids iOS Safari background-attachment: fixed clipping */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 48%, var(--bg-center) 0%, var(--bg-mid) 56%, var(--bg-edge) 100%);
+  transition: background 0.35s ease;
 }
 
 .app-shell {
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  padding: 20px 28px 22px;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(28px, env(safe-area-inset-right))
+    max(22px, env(safe-area-inset-bottom))
+    max(28px, env(safe-area-inset-left));
   gap: 12px;
 }
 
@@ -686,7 +711,11 @@ input:focus-visible {
 /* Responsive layout */
 @media (max-width: 720px) {
   .app-shell {
-    padding: 14px 14px 18px;
+    padding:
+      max(14px, env(safe-area-inset-top))
+      max(14px, env(safe-area-inset-right))
+      max(18px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
     gap: 8px;
   }
 
@@ -773,8 +802,15 @@ input:focus-visible {
   }
 
   .specimen-meta {
-    gap: 6px 12px;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    gap: 6px 20px;
     font-size: 0.72rem;
+  }
+
+  .meta-dot {
+    display: none;
   }
 }
 
